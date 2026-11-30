@@ -129,13 +129,14 @@ export const GUI_IO = {
                 pj = pj.split(".defox");
                 pj = pj[0];
                 document.getElementById("proj_name").value = pj;
-                PRJ.steps = await IO3.load(JSON.parse(doc));
+                const data = await IO3.doc_2_data(doc);
+                PRJ.steps = await IO3.load(data);
                 PRJ.restore(PRJ.steps.length - 1);
                 STEP.redraw();
                 PAGE.current_idx = 0;
                 PRJ.redraw_page();
             };
-            file_reader.readAsText(e.target.files[0]);
+            file_reader.readAsArrayBuffer(e.target.files[0]);
         }
 
     },

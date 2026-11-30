@@ -1,3 +1,5 @@
+import { encode, decode } from 'https://cdn.jsdelivr.net/npm/@msgpack/msgpack/+esm';
+
 import { IO } from "../flatfolder/io.js";
 import { M } from "../flatfolder/math.js";
 import { X } from "../flatfolder/conversion.js";
@@ -287,8 +289,11 @@ export const IO3 = {
                 for (const id of ["title", "title_alt", "desc0", "desc1", "desc2"]) {
                     data_[0][id] = document.getElementById(id).value;
                 }
-                const json = new Blob([JSON.stringify(data_, undefined, 2)], {
-                    type: "application/json"
+
+                const encoded = encode(data_);
+
+                const json = new Blob([encoded], {
+                    type: "application/octet-stream"
                 })
                 const ext = "defox";
                 const link = document.createElement("a");
@@ -301,6 +306,37 @@ export const IO3 = {
             }
         );
     },
+    doc_2_data: async (doc) => {
+        let data;
+
+        try {
+
+            data = decode(doc);
+
+            if (data && typeof data === 'object') {
+                console.log("format: MessagePack (.defox binary)");
+                return data;
+            }
+            throw new Error("Invalid MessagePack format");
+
+        } catch (msgpackError) {
+            try {
+                const textDecoder = new TextDecoder('utf-8');
+                const text = typeof doc === 'string'
+                    ? doc
+                    : textDecoder.decode(doc);
+
+                data = JSON.parse(text);
+                console.log("format: Legacy JSON (.defox text)");
+                return data;
+
+            } catch (jsonError) {
+                console.error("File load error");
+                throw jsonError;
+            }
+        }
+    },
+
     load: async (data_) => {
         if (data_[0].color) {
             DRAW.color = data_[0].color;
