@@ -168,17 +168,20 @@ export const PAGE = {
             SVG.SCALE = d - 2 * b;
             const origin_dia = M.add(origin_panel_d, [b, b])
             await PAGE.draw_step(panel, steps[i], i, to_cell, true, origin_dia);
-            PAGE.draw_label(panel, i, origin_panel);
+            PAGE.draw_label(panel, i, origin_panel, d);
         }
         SVG3.reset();
         return svg;
     },
-    draw_label: (panel, i, origin = [0, 0]) => {
+    draw_label: (panel, i, origin = [0, 0], h = 0) => {
+        if (PAGE.text.location == "None") {
+            return;
+        }
         const t = PAGE.text.size;
         let num = i + PAGE.text.base_number;
         const loc = M.add([t, t], origin);
         if (PAGE.text.location == "Bottom") {
-            loc[1] = h;
+            loc[1] = origin[1] + h;
             num = num + ". "
         }
         const l = SVG3.draw_label(panel, loc, PAGE.text.color, num, t);

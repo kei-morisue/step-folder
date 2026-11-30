@@ -50,6 +50,7 @@
             <select id="loc_text">
                 <option value="Top">Top</option>
                 <option value="Bottom">Bottom</option>
+                <option value="None">None</option>
             </select>
         </p>
     </span>
